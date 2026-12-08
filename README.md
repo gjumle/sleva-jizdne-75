@@ -2,6 +2,8 @@
 
 Interaktivní analýza toho, kolik bude stát návrat 75% slevy na jízdné pro studenty a seniory a na co bude mít dopady. Stav k prosinci 2026.
 
+**Živá stránka: https://gjumle.github.io/sleva-jizdne-75/**
+
 Celá analýza je jedna statická stránka [`index.html`](index.html) bez závislostí (kromě Google Fonts). Stačí ji otevřít v prohlížeči.
 
 ## Co stránka obsahuje
