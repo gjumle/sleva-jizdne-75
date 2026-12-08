@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleva 75 % na jízdné</title>
+<meta name="claude:search" content="Interaktivní analýza dopadu návratu 75% slevy na jízdné pro studenty a seniory na český státní rozpočet. Čtenář posouvá výši slevy, termín, reakci cestujících a skupiny, nebo přepne na variantu se slevovou kartou podle rakouského vzoru, a vidí náklad pro rozpočet do roku 2030. Stránka připomíná tarifní přehled s grafem kompenzací dopravcům od roku 2018, srovnáním se schodkem rozpočtu, přehledem let 2018–2022, kdy sleva 75 % platila, srovnáním s ostatními evropskými státy a rozborem dopadů na dopravce, kraje a cestující.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: věcná rozpočtová analýza, jako grafika ekonomické rubriky deníku
+   IDEA: tarifní výměr / jízdní řád: přehledné řádky, červené značky, kondenzované písmo
+   PICTURE: velký sloupcový graf kompenzací 2018–2030 s červeným navýšením, ovládaný vpravo
+   COLOUR and TYPE: bílá, černá tabule jízdního řádu, signální červená, modrá pro základ; Barlow Condensed + Barlow
+   LAYOUT: závěr nahoře, čísla a graf v první obrazovce, pak kontext rozpočtu, dopady, metodika */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#15181d,#eef0f3);--mut:light-dark(#5a6170,#9ea5b1);--line:light-dark(#e2e4e8,#2b3038);--pale:light-dark(#f3f4f6,#1a1e25);--red:light-dark(#cf1f29,#ff5d62);--blue:light-dark(#2f5fc4,#7aa2ff);--hist:light-dark(#b9bec8,#4a515d);--hist75:light-dark(#8d95a3,#6c7584)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}.mut{color:var(--mut)}.small{font-size:14px}
+.top{border-top:8px solid var(--red)}
+.lead{font-size:18px;margin-top:14px;max-width:62ch}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500}nav a:hover{background:var(--pale)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0 22px}
+.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font:700 clamp(28px,3.4vw,40px)/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}.kpi span{font-size:14px;color:var(--mut)}
+.kpi.hot b{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ctl{background:var(--pale);border-radius:10px;padding:18px}
+.ctl label{display:block;font-weight:600;margin:14px 0 4px}.ctl label:first-child{margin-top:0}
+.ctl output{float:right;font-weight:600;color:var(--red)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button,.chk{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;font-weight:500}.chk input{width:20px;height:20px;accent-color:var(--red)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:14px}
+.rows{display:grid;gap:12px;margin-top:10px}.row .lab{display:flex;justify-content:space-between;gap:12px;font-size:15px}.row .lab b{white-space:nowrap}
+.bar{height:14px;background:var(--pale);border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}.bar i.r{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:8px}
+.card{border-top:3px solid var(--ink);padding-top:12px}.card p{font-size:16px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--pale);margin-bottom:6px}
+.tag.neg{color:var(--red)}.tag.pos{color:var(--blue)}
+.alt{background:var(--pale)}
+.note{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:14px 0}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:72ch}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="mut small">Analýza k 8. 12. 2026 · fiskální dopad a dopady na dopravu</p>
+<h1>Návrat 75% slevy pro studenty a seniory vyjde stát na 1,6–2,5 mld. Kč ročně</h1>
+<p class="lead">Na rozpočet se schodkem 386 mld. Kč je to drobná položka (asi 0,1 % výdajů). Peníze ale vláda bere z kapitoly důchodů, stát dál platí dopravcům podle prodaných jízdenek bez kontroly využití a náklad roste se stárnutím populace i s cenou jízdného.</p>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+ <div>
+  <h3 id="chartTitle">Kolik stát platí dopravcům za slevy (mld. Kč)</h3>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Sloupcový graf kompenzací slev 2018 až 2030"></svg></div>
+  <div class="legend"><span><i style="background:var(--hist)"></i>skutečnost, sleva 50 %</span><span><i style="background:var(--hist75)"></i>skutečnost, sleva 75 %</span><span><i style="background:var(--blue)"></i>projekce bez změny (50 %)</span><span><i style="background:var(--red)"></i>navýšení reformou</span></div>
+ </div>
+ <aside class="ctl" aria-label="Parametry modelu">
+  <label>Varianta</label>
+  <div class="seg" id="mode"><button data-v="plo" aria-pressed="true">Plošná sleva</button><button data-v="karta" aria-pressed="false">Karta (rakouský model)</button></div>
+  <div id="cardCtl" hidden>
+   <p class="small mut" style="margin:8px 0 0">Vyšší sleva platí jen s osobní kartou za roční poplatek, jako rakouská Vorteilscard Senior (31 € ročně). Kdo kartu nemá, jezdí dál s 50 %. Nízkopříjmoví ji dostanou zdarma.</p>
+   <label for="fee">Poplatek za kartu <output id="feeO"></output></label>
+   <input type="range" id="fee" min="0" max="1500" step="50" value="300">
+   <label for="tSen">Seniorů si kartu koupí <output id="tSenO"></output></label>
+   <input type="range" id="tSen" min="0.05" max="0.8" step="0.05" value="0.15">
+   <label for="tStu">Studentů si kartu koupí <output id="tStuO"></output></label>
+   <input type="range" id="tStu" min="0.1" max="0.95" step="0.05" value="0.5">
+   <label for="free">Karta zdarma pro nízkopříjmové <output id="freeO"></output></label>
+   <input type="range" id="free" min="0" max="0.3" step="0.05" value="0.1">
+   <p class="small mut" style="margin-top:6px">Kartu si koupí hlavně ti, kdo jezdí často: 15 % seniorů s kartou udělá asi 39 % cest seniorů, polovina studentů asi 88 % cest studentů.</p>
+  </div>
+  <label for="d">Výše slevy <output id="dO"></output></label>
+  <input type="range" id="d" min="50" max="90" step="5" value="75">
+  <label>Platnost od</label>
+  <div class="seg" id="start"><button data-v="2027.5" aria-pressed="true">1. 7. 2027</button><button data-v="2027" aria-pressed="false">1. 1. 2027</button><button data-v="2028" aria-pressed="false">1. 1. 2028</button></div>
+  <label for="e">Reakce cestujících na cenu <output id="eO"></output></label>
+  <input type="range" id="e" min="0" max="0.6" step="0.05" value="0.2">
+  <p class="small mut">Cenová elasticita. Při 0 nepřibude žádná cesta, při 0,4 přibude zhruba 32 % zlevněných cest.</p>
+  <label for="g">Růst ceny jízdného ročně <output id="gO"></output></label>
+  <input type="range" id="g" min="0" max="0.08" step="0.005" value="0.03">
+  <label>Komu se sleva zvýší</label>
+  <label class="chk"><input type="checkbox" id="g_stu" checked> Studenti 18–26 let</label>
+  <label class="chk"><input type="checkbox" id="g_sen" checked> Senioři 65+</label>
+  <label class="chk"><input type="checkbox" id="g_kid"> Děti a žáci do 18 let</label>
+  <div class="seg" style="margin-top:14px"><button id="reset" aria-pressed="false">Výchozí nastavení</button></div>
+ </aside>
+</div>
+<p class="small mut" style="margin-top:14px">Skutečnost 2018–2025 jsou platby ministerstva dopravy dopravcům; rok 2018 jen září až prosinec. Rok 2026 je odhad z plateb za leden až říjen (přes 4 mld. Kč, meziročně +6,2 %). Projekce jsou výpočet této stránky, ne oficiální odhad.</p>
+</div></header>
+
+<nav class="scroll" aria-label="Oddíly"><a href="#rozpocet">Rozpočet</a><a href="#historie">2018–2022</a><a href="#evropa">Evropa</a><a href="#tabulka">Projekce po letech</a><a href="#kdo">Kdo získá</a><a href="#dopady">Dopady</a><a href="#financovani">Financování a rizika</a><a href="#metodika">Metodika a zdroje</a></nav>
+
+<section class="band" id="rozpocet"><div class="wrap grid">
+ <div>
+  <h2>V rozpočtu je to drobná položka, schodek ale už tak patří k nejvyšším v historii</h2>
+  <p>Vláda schválila návrh rozpočtu na rok 2027 s příjmy 2 199 mld. Kč, výdaji 2 585 mld. Kč a schodkem 386 mld. Kč. Sněmovna schválila jeho základní parametry. Je to druhý nejvyšší schodek po covidovém roce 2021, o 76 mld. Kč víc než schválený schodek 2026 (310 mld. Kč). Národní rozpočtová rada upozorňuje, že se po započtení dalších položek blíží 416 mld. Kč.</p>
+  <p>Návrh rozpočtu ze září počítal se slevou 50 %. Navýšení dohodla koalice až při jednání o úpravách: premiér Babiš 24. 11. oznámil převod 1,6 mld. Kč z kapitoly ministerstva práce (důchody) na ministerstvo dopravy na druhé pololetí 2027.</p>
+  <div class="note"><b id="permil"></b></div>
+ </div>
+ <div><h3>Rozpočet 2027 a reforma (mld. Kč)</h3><div class="rows" id="budget"></div><p class="small mut" style="margin-top:12px">Měřítko je lineární, proto je navýšení skoro neviditelné. Hodnoty reformy jsou pro první celý rok platnosti.</p></div>
+</div></section>
+
+<section class="band alt" id="historie"><div class="wrap">
+ <h2>Jak to dopadlo minule: sleva 75 % v letech 2018–2022</h2>
+ <p>Slevu zavedla první Babišova vláda od 1. září 2018 pro děti 6–18 let, žáky a studenty do 26 let a seniory nad 65 let. Ministerstvo dopravy počítalo s náklady kolem 6 mld. Kč ročně. Fialova vláda ji od 1. dubna 2022 snížila na 50 %.</p>
+ <div class="grid">
+  <div>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Rok</th><th>Kompenzace (mld. Kč)</th><th>Co se dělo</th></tr></thead>
+    <tbody>
+     <tr><td>2018</td><td>2,0</td><td style="white-space:normal;text-align:left">jen září až prosinec, start slev</td></tr>
+     <tr><td>2019</td><td>5,79</td><td style="white-space:normal;text-align:left">jediný celý běžný rok; České dráhy 2,58 mld.</td></tr>
+     <tr><td>2020</td><td>3,79</td><td style="white-space:normal;text-align:left">strop kompenzací od ledna, covid</td></tr>
+     <tr><td>2021</td><td>3,86</td><td style="white-space:normal;text-align:left">covid</td></tr>
+     <tr><td>2022</td><td>4,86</td><td style="white-space:normal;text-align:left">75 % jen do konce března, pak 50 %</td></tr>
+     <tr><td>2023</td><td>4,66</td><td style="white-space:normal;text-align:left">první celý rok s 50 %</td></tr>
+    </tbody>
+   </table></div>
+   <p class="small mut" style="margin-top:10px">Od září 2018 do ledna 2022 stály slevy dohromady přes 14 mld. Kč. Za první rok (září 2018 až srpen 2019) asi 5,6 mld., z toho České dráhy 2,5 mld. a RegioJet 0,36 mld.</p>
+  </div>
+  <div class="cards" style="grid-template-columns:minmax(0,1fr);margin-top:0">
+   <div class="card"><h3>Cestujících přibylo málo</h3><p>Počet cestujících Českých drah vzrostl za září až prosinec 2018 asi o 4 %, ze zhruba poloviny kvůli slevám. Podíl cestujících se státní slevou ale vyskočil na 40 % a senioři se slevou jezdili zhruba dvakrát častěji. Sleva tedy hlavně zlevnila cesty těm, kdo by jeli tak jako tak. Přeplněné vlaky se většinou nepotvrdily.</p></div>
+   <div class="card"><h3>Dopravci zvedali ceny a stát zavedl strop</h3><p>Stát proplácel 75 % ceny, kterou si určil dopravce, takže se vyplácelo držet vysoké ceny. Od 1. 1. 2020 proto platí strop: na trase Praha–Ostrava stát doplatí nejvýš 389 Kč, i kdyby jízdenka stála 1 200 Kč. Kontroly odhalily i podezřelou skladbu prodaných jízdenek a dospělé na dětských jízdenkách. Proplácení podle prodaných jízdenek trvá dodnes.</p></div>
+   <div class="card"><h3>Snížení ušetřilo méně, než se čekalo</h3><p>Ministerstvo po snížení na 50 % čekalo úsporu asi třetiny. V roce 2023 ale slevy stály jen o 20 % méně než v roce 2019, protože zdražilo jízdné a cestující se vraceli po covidu. Úbytek cestujících z veřejné dopravy ministerstvo nezaznamenalo.</p></div>
+  </div>
+ </div>
+ <div class="note"><b>Co z toho plyne pro rok 2027:</b> náklad poroste skoro úměrně slevě, nových cestujících bude málo a velkou roli bude hrát, jak dobře stát kontroluje platby dopravcům. Proto je v modelu výchozí nízká reakce cestujících (0,2).</div>
+</div></section>
+
+<section class="band" id="evropa"><div class="wrap">
+ <h2>V Evropě: sousedé jsou štědřejší, Západ podporuje spíš jízdenky pro všechny nebo adresně</h2>
+ <p>Česká sleva 75 % by patřila k nejštědřejším plošným slevám v Evropě, ale ne k té nejštědřejší. Slovensko vozí studenty a důchodce ve vlacích zdarma, Maďarsko vozí zdarma všechny nad 65 let. Západní země mají spíš levné síťové jízdenky pro všechny (Německo), slevové karty, za které se platí (Rakousko), nebo jízdné zdarma pro celou populaci (Lucembursko).</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Země</th><th>Studenti a mladí</th><th>Senioři</th><th>Jak to funguje</th></tr></thead>
+  <tbody>
+   <tr><td><b>Česko</b></td><td style="white-space:normal;text-align:left">50 %, do 26 let (návrh 75 % od 7/2027)</td><td style="white-space:normal;text-align:left">50 %, od 65 let (návrh 75 %)</td><td style="white-space:normal;text-align:left">Plošně ve vlacích a meziměstských autobusech, stát dopravcům proplácí rozdíl. V roce 2026 asi 5,35 mld. Kč (asi 210 mil. €).</td></tr>
+   <tr><td><b>Slovensko</b></td><td style="white-space:normal;text-align:left">zdarma, žáci a studenti do 26 let</td><td style="white-space:normal;text-align:left">zdarma, od 62 let</td><td style="white-space:normal;text-align:left">Od listopadu 2014 ve vlacích kromě InterCity, autobusy ne. Stát rozpočtuje asi 13 mil. € ročně, odhady ušlých tržeb jsou 30–40 mil. €. Ministerstvo financí navrhlo zrušení, studenti a důchodci ale dál jezdí zdarma.</td></tr>
+   <tr><td><b>Polsko</b></td><td style="white-space:normal;text-align:left">51 %, studenti do 26 let (zákonná sleva)</td><td style="white-space:normal;text-align:left">bez celostátní zákonné slevy</td><td style="white-space:normal;text-align:left">Studentská sleva platí ze zákona ve 2. třídě vlaků i v autobusech. Seniorům nabízejí slevy jen sami dopravci.</td></tr>
+   <tr><td><b>Maďarsko</b></td><td style="white-space:normal;text-align:left">50 % jednotlivé jízdné, 90 % měsíční jízdenky</td><td style="white-space:normal;text-align:left">zdarma, od 65 let</td><td style="white-space:normal;text-align:left">Senioři jezdí zdarma vlaky, autobusy i MHD. Studentská sleva 90 % platí pro držitele maďarských studentských průkazů.</td></tr>
+   <tr><td><b>Rakousko</b></td><td style="white-space:normal;text-align:left">Klimaticket Jugend 1 050 € místo 1 400 € (do 26 let)</td><td style="white-space:normal;text-align:left">50 % s kartou Vorteilscard Senior za 31 € ročně</td><td style="white-space:normal;text-align:left">Slevu si senior kupuje kartou, nízkopříjmoví senioři ji mají zdarma. Celostátní Klimaticket pro seniory od 65 let stojí také 1 050 € ročně.</td></tr>
+   <tr><td><b>Německo</b></td><td style="white-space:normal;text-align:left">semestrální jízdenka 34,80–37,80 € měsíčně</td><td style="white-space:normal;text-align:left">bez celostátní slevy</td><td style="white-space:normal;text-align:left">Místo slev pro skupiny má Deutschlandticket pro všechny: 63 € měsíčně v roce 2026, od roku 2027 66,80 €. Platí v regionální dopravě a MHD.</td></tr>
+   <tr><td><b>Lucembursko</b></td><td style="white-space:normal;text-align:left">zdarma</td><td style="white-space:normal;text-align:left">zdarma</td><td style="white-space:normal;text-align:left">Od 29. 2. 2020 je veřejná doprava zdarma pro všechny, kromě 1. třídy ve vlacích.</td></tr>
+   <tr><td><b>Malta a Estonsko</b></td><td style="white-space:normal;text-align:left">Malta zdarma; Estonsko krajské autobusy zdarma do 19 let</td><td style="white-space:normal;text-align:left">Malta zdarma; Estonsko krajské autobusy zdarma od 63 let</td><td style="white-space:normal;text-align:left">Malta od října 2022 zdarma pro rezidenty. Estonsko v roce 2024 krajské autobusy zdarma zrušilo pro všechny kromě mladých a seniorů; Tallinn má MHD zdarma pro své obyvatele.</td></tr>
+  </tbody>
+ </table></div>
+ <div class="cards" style="margin-top:22px">
+  <div class="card"><h3>Česko patří ke štědřejším</h3><p>Plošnou slevu 75 % pro dvě velké skupiny bez poplatku a bez ohledu na příjem mají v Evropě jen některé státy, většinou ve střední a východní Evropě. Štědřejší je jen jízdné zdarma (Slovensko, Maďarsko pro seniory, Lucembursko pro všechny).</p></div>
+  <div class="card"><h3>Slovensko: levné, protože jezdí jen vlakem</h3><p>Slovenské jízdné zdarma stojí stát podle oficiálních čísel jen kolem 13 mil. €. Platí totiž jen ve vlacích státního dopravce, ne v autobusech a ne v InterCity, a část nákladu nese sám dopravce v ušlých tržbách. Česká sleva platí u všech dopravců včetně komerčních linek i v meziměstských autobusech.</p></div>
+  <div class="card"><h3>Co se dá převzít: rakouský model</h3><p>Karta za malý roční poplatek (Rakousko 31 €) a zdarma pro nízkopříjmové seniory by snížila náklad, omezila zneužívání a slevu cílila na ty, kdo ji potřebují. Druhou cestou je síťová jízdenka pro všechny jako v Německu: dražší, ale podporuje dojíždění, ne jen jednu skupinu. Rakouskou variantu si můžete vyzkoušet v modelu nahoře přepínačem Karta.</p></div>
+ </div>
+ <p class="small mut" style="margin-top:12px">Stav podle dostupných zdrojů k prosinci 2026; podmínky se v některých zemích mění, ověřte je u dopravce. Přepočet Kč na € je orientační (asi 25 Kč/€).</p>
+</div></section>
+
+<section class="band alt" id="tabulka"><div class="wrap">
+ <h2>Projekce po letech</h2>
+ <p>Náklad roste i bez reformy: zdražuje jízdné a přibývá seniorů (asi o 1,3 % ročně). Reforma tento růst zvětšuje o polovinu u dotčených skupin a k tomu přidává nové cesty.</p>
+ <div class="scroll"><table class="stack" id="tbl"></table></div>
+</div></section>
+
+<section class="band" id="kdo"><div class="wrap">
+ <h2>Nejvíc získají studenti, senioři zhruba polovinu toho</h2>
+ <p>Studenti do 26 let tvoří 39,3 % všech kompenzací, senioři nad 65 let jen 19 %. Seniorů je přitom pětkrát víc: většina z nich vlakem ani meziměstským autobusem nejezdí, nebo jezdí jen občas. Průměr na osobu je proto malý a přínos se soustředí na ty, kdo pravidelně dojíždějí.</p>
+ <div class="scroll"><table class="stack" id="grp"></table></div>
+ <p class="small mut" style="margin-top:10px">Podíly podle ministerstva dopravy za leden až říjen 2026 (zbylá 4,4 % jsou jiné slevy). Počet seniorů ČSÚ k 31. 12. 2025 (2 272 755). Počty studentů 18–26 a dětí 6–18 jsou zaokrouhlené odhady této stránky.</p>
+</div></section>
+
+<section class="band alt" id="dopady"><div class="wrap">
+ <h2>Dopady mimo rozpočet</h2>
+ <div class="cards">
+  <div class="card"><span class="tag pos">Cestující</span><h3>Levnější dojíždění, hlavně pro studenty</h3><p>Student, který jezdí každý týden domů za plných 300 Kč tam a zpět, dnes zaplatí 150 Kč, po změně 75 Kč: ušetří kolem 3 000 Kč za akademický rok. Sleva platí jen ve vlacích a meziměstských autobusech, MHD si řeší města sama (Praha a další už seniorům nabízejí jízdné zdarma).</p></div>
+  <div class="card"><span class="tag">Dopravci</span><h3>Víc cestujících, plateb a sporů o kontrolu</h3><p>Stát proplácí rozdíl ceny podle prodaných jízdenek, ne podle uskutečněných jízd. Ministr Bednárik chce kontroly zpřísnit. Komerční linky s místenkami zvládnou nápor cenou a kapacitou; v regionálních vlacích může v pátek a v neděli přibýt přeplněných spojů. V roce 2018 ale k velkým problémům nedošlo a České dráhy měly v záloze asi 50 vozů.</p></div>
+  <div class="card"><span class="tag pos">Kraje</span><h3>Část krajských slev převezme stát</h3><p>Několik krajů ke státní slevě přidává vlastní, Olomoucký kraj má 75 % od července 2025. Pokud stát zvýší slevu, kraje mohou své doplatky omezit a ušetřit. Celkový veřejný náklad je tak o něco nižší, než ukazuje kapitola ministerstva dopravy.</p></div>
+  <div class="card"><span class="tag">Doprava a klima</span><h3>Přesun z aut bude malý</h3><p>Po zavedení slevy v roce 2018 vzrostl počet cestujících Českých drah o 3–4 %, ze zhruba poloviny díky slevám. Snížení slevy v dubnu 2022 podle ministerstva cestující z veřejné dopravy nevyhnalo. Nové cesty jsou spíš volnočasové jízdy seniorů a studentů, kteří autem nejezdí: úspora emisí na vynaloženou korunu je nízká.</p></div>
+  <div class="card"><span class="tag neg">Veřejné finance</span><h3>Trvalý výdaj, ne jednorázový</h3><p>Navýšení je ze zákona nárokové: jakmile začne platit, rozpočet ho musí krýt každý rok a částka poroste. Od roku 2028 bude potřeba celoroční částka, ne 1,6 mld. na pololetí; v roce 2030 podle výchozího nastavení zhruba <b id="y2030"></b>.</p></div>
+  <div class="card"><span class="tag">Sociální</span><h3>Plošná, ne adresná podpora</h3><p>Slevu dostane senior s vysokým důchodem i student z bohaté rodiny stejně jako ten, kdo na jízdné nemá. Přínos také závisí na tom, jestli v místě jezdí vlak nebo autobus, takže venkov se slabou dopravní obslužností získá méně.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="financovani"><div class="wrap grid">
+ <div>
+  <h2>Financování z důchodové kapitoly je hlavní riziko</h2>
+  <p>1,6 mld. Kč odpovídá zhruba dvěma promile výdajů na důchody. Důchody jsou ale povinný výdaj: pokud je kapitola rozpočtovaná přesně, peníze bude potřeba během roku doplnit a reálně se zvýší schodek. Převod tak neznamená skutečnou úsporu, jen přesun mezi kapitolami.</p>
+  <p>Druhé riziko je velikost částky. Pro studenty a seniory vychází druhé pololetí 2027 podle modelu na 0,8–1,6 mld. Kč (výchozí nastavení 1,2 mld.), takže 1,6 mld. stačí. Kdyby se sleva zvýšila i dětem a žákům do 18 let, bylo by potřeba 1,3–1,9 mld. a částka by při silnější reakci cestujících nestačila. Z vyjádření vlády zatím není jasné, kterých skupin se změna týká. Od roku 2028 je navíc potřeba celoroční částka.</p>
+ </div>
+ <div>
+  <h3>Další otevřené otázky</h3>
+  <ul>
+   <li>Termín: ministr dopravy v září mluvil o 1. 1. 2027 a pak o odkladu, premiér v listopadu o 1. 7. 2027. Změna nařízení zatím není schválená.</li>
+   <li>Kontroly: bez ověřování jízd, nejen prodaných jízdenek, se náklad může zvednout víc než v modelu.</li>
+   <li>Kapacita: při silné reakci cestujících budou kraje a stát platit posilové spoje navíc.</li>
+   <li>Alternativy za stejné peníze: vyšší slevy jen pro nízkopříjmové, nebo podpora dopravní obslužnosti v regionech.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="metodika"><div class="wrap">
+ <h2>Metodika a zdroje</h2>
+ <p><b>Výpočet.</b> Výchozí náklad roku 2026 (odhad 5,35 mld. Kč) se rozdělí na skupiny podle podílů ministerstva. Každá skupina roste o růst jízdného a změnu počtu lidí (senioři +1,3 % ročně, děti −0,5 %, studenti 0 %). Při slevě <i>d</i> místo 50 % stát platí za každou cestu <i>d</i>/0,5násobek a počet cest se změní podle ((1−<i>d</i>)/0,5)<sup>−ε</sup>. Při 75 % a ε = 0,2 vychází náklad dotčených skupin 1,5 × 1,15 = 1,72násobek.</p>
+ <p><b>Kalibrace.</b> V roce 2019 při 75 % stály slevy 5,79 mld., v roce 2023 při 50 % 4,66 mld., tedy jen o 20 % méně místo statických 33 %. Část rozdílu vysvětluje zdražení jízdného a návrat cestujících po covidu, ale výsledek ukazuje, že cestující na cenu reagují slabě. Proto je výchozí elasticita 0,2 a ne vyšší.</p>
+ <p><b>Varianta s kartou (rakouský model).</b> Vyšší sleva platí jen pro držitele osobní karty, ostatní jezdí dál s 50 %. Kartu si koupí podíl <i>t</i> skupiny; protože ji kupují hlavně častí cestující, připadá na ně podíl cest 1 − (1 − <i>t</i>)<sup>3</sup> (při 15 % držitelů 39 % cest, při 50 % držitelů 88 % cest). Poplatky za karty snižují čistý náklad státu, nízkopříjmoví ji mají zdarma. Výchozí poplatek je 300 Kč, ne rakouských 31 € (asi 800 Kč): v Rakousku karta dává 50 % z plného jízdného, česká by přidala jen 25 procentních bodů ke slevě 50 %, kterou mají všichni. Průměrný senior navíc projede zlevněné jízdenky jen za zhruba 900 Kč ročně v plných cenách, takže dražší karta by se většině nevyplatila. Podíly držitelů a koncentrace cest jsou předpoklady této stránky; úspory z lepší kontroly plateb díky kartě model nepočítá.</p>
+ <p><b>Co model nezahrnuje.</b> Posilové spoje, změny DPH, úspory krajů, změnu kontrol plateb a případné změny věkových hranic.</p>
+ <h3 style="margin-top:20px">Zdroje</h3>
+ <ul class="small">
+  <li><a href="https://www.ceskenoviny.cz/zpravy/babis-slevy-na-jizdnem-pro-seniory-a-studenty-se-zvysi-na-75-/2906132">ČTK: Babiš oznamuje 75 % od července, 1,6 mld. z důchodů</a></li>
+  <li><a href="https://www.ceskenoviny.cz/zpravy/do-konce-rijna-stat-vyplatil-na-slevach-jizdneho-pres-4-mld-kc-mezirocne-vice/2907099">ČTK: platby za leden až říjen 2026 a podíly skupin</a></li>
+  <li><a href="https://zdopravy.cz/ucet-za-levnejsi-jizdenky-roste-vetsina-penez-jde-za-cestovani-deti-a-studentu-308968/">Zdopravy.cz: struktura kompenzací</a> · <a href="https://zdopravy.cz/babisuv-paradox-vyssi-slevy-na-dopravu-se-seniorum-a-studentum-budou-platit-z-rozpoctu-na-duchody-308862/">financování z důchodů</a></li>
+  <li><a href="https://www.novinykraje.cz/2026/09/22/slib-75-slevy-na-jizdne-pada-nejsou-penize-tvrdi-ministr">Platby 2020–2025 a vyjádření ministra Bednárika</a></li>
+  <li><a href="https://www.irozhlas.cz/zpravy-domov/babis-chce-dat-16-miliardy-korun-na-vetsi-slevy-na-jizdnem-sumu-hodla-vzit-z_2611251556_kvr">iRozhlas: 1,6 mld. na vyšší slevy</a> · <a href="https://domaci.hn.cz/c1-67964080-babisova-vlada-znovu-zlevni-dopravu-duchodcum-a-studentum-ucet-prijde-za-par-let-rika-opozice">HN: náklad 2019 5,79 mld.</a></li>
+  <li><a href="https://www.bankovnipoplatky.cz/zpravy/navrh-rozpoctu-na-rok-2027-pocita-se-schodkem-389-miliard-slevy-na-jizdnem-zustavaji-na-50-procentech/">Návrh rozpočtu 2027</a> · <a href="https://lfreport.cz/statni-rozpocet-2027-schodek-386-miliard/">schválený návrh vlády (386 mld.)</a> · <a href="https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/snemovna-schvalila-zakon-o-statnim-rozpoctu-2026-63269">MF: rozpočet 2026</a></li>
+  <li><a href="https://www.ceskenoviny.cz/zpravy/2347582">ČTK: náklady 2022 a snížení slevy od dubna 2022</a> · <a href="https://www.e15.cz/finexpert/setrime/slevy-v-doprave-vysly-stat-v-roce-2018-na-dve-miliardy-korun-1356847">E15: rok 2018 a růst cestujících</a></li>
+  <li><a href="https://www.e15.cz/domaci/slevy-na-jizdnem-staly-za-rok-sest-miliard-vyrazny-narust-cestujicich-neprinesly-1361957">E15: první rok slev</a> · <a href="https://ct24.ceskatelevize.cz/ekonomika/3048378-v-roce-2019-staly-slevy-v-doprave-578-miliardy-korun-naklady-rostou">ČT24: rok 2019</a> · <a href="https://www.irozhlas.cz/ekonomika/slevy-jizdne-ceske-drahy-vlaky-autobusy-ministerstvo-dopravy-ekonomika-arriva_1910111637_gak">iRozhlas: ČD a podíl cestujících se slevou</a></li>
+  <li><a href="https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2019/striktnejsi-pravidla-vylouci-moznost-zne-36516">MF: strop kompenzací od 2020</a> · <a href="https://www.echo24.cz/a/Sx7Qa/vlada-zatahla-za-brzdu-dopravci-zneuzivali-slevy-na-jizdnem-ze-statniho-tekly-miliardy">Echo24: zneužívání slev</a> · <a href="https://www.ceskenoviny.cz/zpravy/slevy-v-doprave-se-snizi-na-50-procent-z-jizdneho-rozhodla-vlada/2147382">ČTK: snížení na 50 %</a> · <a href="https://energozrouti.cz/clanek/stat-plati-dopravcum-miliardy-za-slevy-seniori-studenti">kontroly plateb</a></li>
+  <li>Evropa: <a href="https://sita.sk/nasadoprava/stat-nadalej-rozpoctuje-vydavky-na-bezplatnu-prepravu-vlakmi-v-objeme-13-milionov-eur/">SITA: Slovensko 13 mil. €</a> · <a href="https://www.noviny.sk/slovensko/354234-vlaky-su-zadarmo-uz-tri-roky-cestujuci-pribudli-no-trzby-sa-nezvysili">Noviny.sk: odhady nákladů</a> · <a href="https://www.startitup.sk/vlaky-zadarmo-koncia-zavedie-sa-minimalne-cestovne-vynimku-dostane-len-jedna-skupina-slovakov/">Slovensko: minimální jízdné 2025</a> · <a href="https://www.intercity.pl/pl/site/dla-pasazera/oferty/krajowe/oferta-dla-studentow.html">PKP Intercity: studenti</a> · <a href="https://www.railjournal.com/passenger/hungarian-fares-reform-due-this-spring/">IRJ: Maďarsko</a> · <a href="https://www.oebb.at/de/tickets-kundenkarten/kundenkarten/vorteilscard.html">ÖBB Vorteilscard</a> · <a href="https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2025_II_119/BGBLA_2025_II_119.rtf">Klimaticket 2026</a> · <a href="https://www.bundesregierung.de/breg-de/aktuelles/deutschlandticket-2134074">Deutschlandticket</a> · <a href="https://transports.public.lu:443/fr/support/faq/mobilite-gratuite-en.html">Lucembursko</a> · <a href="https://en.wikipedia.org/wiki/Free_public_transport">Malta a Estonsko</a></li>
+  <li><a href="https://csu.gov.cz/csu/czso/pocet-senioru-v-pristich-desetiletich-vyrazne-vzroste">ČSÚ: počet seniorů a projekce</a></li>
+ </ul>
+</div></section>
+
+<script>
+{
+const HIST=[[2018,2.0,75],[2019,5.79,75],[2020,3.79,75],[2021,3.86,75],[2022,4.86,75],[2023,4.66,50],[2024,4.99,50],[2025,5.04,50],[2026,5.35,50]];
+const BASE=5.35,EXP=2585,DEF=386,DEBT=130;
+const G=[{id:'stu',n:'Studenti 18–26',sh:.393,demo:0,pop:420000},{id:'sen',n:'Senioři 65+',sh:.19,demo:.013,pop:2272755},{id:'kid',n:'Děti a žáci do 18',sh:.373,demo:-.005,pop:1300000},{id:'oth',n:'Ostatní slevy',sh:.044,demo:0,pop:0}];
+const DEF_S={d:.75,e:.2,g:.03,start:2027.5,sel:{stu:true,sen:true,kid:false},mode:'plo',fee:300,free:.1,take:{stu:.5,sen:.15,kid:.5}};
+let S=JSON.parse(JSON.stringify(DEF_S));
+const $=id=>document.getElementById(id);
+const f1=x=>x.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=x=>x.toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=x=>Math.round(x).toLocaleString('cs-CZ');
+const base=(g,y)=>BASE*g.sh*Math.pow(1+S.g+g.demo,y-2026);
+const mult=()=>(S.d/.5)*Math.pow((1-S.d)/.5,-S.e);
+const frac=y=>y+1<=S.start?0:(y<S.start?(y+1-S.start):1);
+const tripSh=t=>1-Math.pow(1-t,3);
+function year(y,mode=S.mode){let b=0,r=0;const m=mult(),fr=frac(y),per={},card=mode==='karta';
+ for(const g of G){const v=base(g,y);b+=v;let full=v,gross=0,fee=0,hold=0;
+  if(S.sel[g.id]&&S.d>.5){if(card){const t=S.take[g.id];hold=g.pop*t;gross=v*tripSh(t)*(m-1);fee=hold*(1-S.free)*S.fee/1e9;full=v+gross-fee}else{gross=v*(m-1);full=v*m}}
+  const rv=v+fr*(full-v);r+=rv;per[g.id]={b:v,r:rv,full,gross,fee,hold}}
+ return{y,b,r,x:r-b,per}}
+const YRS=[2027,2028,2029,2030];
+function render(){
+ const P=YRS.map(y=>year(y)),full=P.find(p=>frac(p.y)===1)||P[P.length-1];
+ const first=P.find(p=>p.x>0);
+ const sum=P.reduce((a,p)=>a+p.x,0);
+ const fy=full.y;
+ $('dO').textContent=Math.round(S.d*100)+' %';$('eO').textContent=f2(S.e);$('gO').textContent=f1(S.g*100)+' %';
+ const card=S.mode==='karta',alt=year(fy,card?'plo':'karta');
+ $('feeO').textContent=f0(S.fee)+' Kč/rok';$('tSenO').textContent=Math.round(S.take.sen*100)+' %';$('tStuO').textContent=Math.round(S.take.stu*100)+' %';$('freeO').textContent=Math.round(S.free*100)+' %';
+ $('cardCtl').hidden=!card;
+ $('chartTitle').textContent='Kolik stát platí dopravcům za slevy (mld. Kč)'+(card?', varianta s kartou':'');
+ $('kpis').innerHTML=[
+  ['hot',first?f2(first.x)+' mld.':'0 mld.',first?'navýšení v roce '+first.y+(frac(first.y)<1?' (část roku)':''):'beze změny'],
+  ['hot',f2(full.x)+' mld.','navýšení za celý rok '+fy],
+  ['',f1(sum)+' mld.','navýšení celkem 2027–2030'],
+  ['',f2(full.x/DEF*100)+' %','schodku 2027 (386 mld.)'],
+  ['',first?(first.y===2027&&frac(2027)===.5?(first.x<=1.6?'stačí':'nestačí'):'—'):'—','vyčleněných 1,6 mld. na 2. pololetí 2027'],
+  ['',f2(alt.x)+' mld.',(card?'při plošné slevě':'s kartou podle rakouského vzoru')+' (celý rok '+fy+')']
+ ].map(k=>`<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ $('permil').textContent=`Navýšení za rok ${fy} je ${f2(full.x)} mld. Kč, tedy ${f2(full.x/EXP*1000)} Kč z každých 1 000 Kč výdajů státu. Celé kompenzace slev by pak stály ${f2(full.r)} mld. Kč ročně.`;
+ const brows=[['Výdaje státu 2027',EXP,''],['Schodek 2027',DEF,''],['Obsluha státního dluhu 2027',DEBT,''],['Kompenzace slev po reformě ('+fy+')',full.r,'r'],['Z toho navýšení',full.x,'r']];
+ $('budget').innerHTML=brows.map(r=>`<div class="row"><div class="lab"><span>${r[0]}</span><b>${r[1]>=100?f0(r[1]):f2(r[1])}</b></div><div class="bar"><i class="${r[2]}" style="width:${Math.max(r[1]/EXP*100,.4)}%"></i></div></div>`).join('');
+ $('tbl').innerHTML='<thead><tr><th>Rok</th><th>Bez změny (mld. Kč)</th><th>Plošná sleva (mld. Kč)</th><th>Karta (mld. Kč)</th><th>Navýšení plošně</th><th>Navýšení s kartou</th></tr></thead><tbody>'+YRS.map(y=>{const a=year(y,'plo'),k=year(y,'karta');return `<tr><td>${y}${frac(y)>0&&frac(y)<1?' (od července)':''}</td><td>${f2(a.b)}</td><td>${f2(a.r)}</td><td>${f2(k.r)}</td><td>${f2(a.x)}</td><td>${f2(k.x)}</td></tr>`}).join('')+'</tbody>';
+ const fp=year(fy);
+ $('grp').innerHTML='<thead><tr><th>Skupina</th><th>Podíl kompenzací</th><th>Dnes ('+fy+', mld.)</th><th>Po reformě (mld.)</th><th>Navýšení na osobu a rok</th>'+(card?'<th>Čistý přínos na držitele karty</th>':'')+'</tr></thead><tbody>'+G.filter(g=>g.pop).map(g=>{const p=fp.per[g.id],x=p.full-p.b,on=S.sel[g.id]&&S.d>.5;return `<tr><td>${g.n}${on?'':' (beze změny)'}</td><td>${f1(g.sh*100)} %</td><td>${f2(p.b)}</td><td>${f2(p.full)}</td><td>${on?f0(x*1e9/g.pop)+' Kč':'—'}</td>${card?`<td>${on&&p.hold?f0((p.gross*1e9-p.hold*(1-S.free)*S.fee)/p.hold)+' Kč':'—'}</td>`:''}</tr>`}).join('')+'</tbody>';
+ const s30=year(2030);$('y2030').textContent=f1(s30.x)+' mld. Kč navíc';
+ draw();
+}
+const svg=$('chart');
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const narrow=W<520,P=YRS.map(y=>year(y));
+ const data=HIST.map(h=>({y:h[0],v:h[1],k:h[2]===75?'h75':'h',lab:h[0]===2026?'odhad':''})).concat(P.map(p=>({y:p.y,v:p.b,x:p.x,k:'p'})));
+ const max=Math.max(...data.map(d=>d.v+(d.x||0)))*1.15;
+ const m={l:narrow?28:40,r:8,t:26,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/data.length,gap=Math.max(bw*.22,2);
+ const Y=v=>m.t+ih-(v/max)*ih;
+ let o='';const step=max>8?2:1;
+ for(let v=0;v<=max;v+=step)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+ const sx=m.l+bw*HIST.length;
+ o+=`<line x1="${sx}" x2="${sx}" y1="${m.t-14}" y2="${m.t+ih}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${sx+5}" y="${m.t-6}" font-size="12" fill="var(--mut)">projekce</text>`;
+ data.forEach((d,i)=>{const x=m.l+i*bw+gap/2,w=bw-gap,col=d.k==='h'?'var(--hist)':d.k==='h75'?'var(--hist75)':'var(--blue)';
+  o+=`<rect x="${x}" y="${Y(d.v)}" width="${w}" height="${Y(0)-Y(d.v)}" fill="${col}" rx="2"/>`;
+  let top=d.v;
+  if(d.x>0.005){o+=`<rect x="${x}" y="${Y(d.v+d.x)}" width="${w}" height="${Y(d.v)-Y(d.v+d.x)}" fill="var(--red)" rx="2"/>`;top+=d.x}
+  if(!narrow||d.k==='p')o+=`<text x="${x+w/2}" y="${Y(top)-6}" text-anchor="middle" font-size="${narrow?11:12}" font-weight="600" fill="var(--ink)">${f1(top)}</text>`;
+  const yl=narrow?("'"+String(d.y).slice(2)):String(d.y);
+  o+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle" font-size="${narrow?11:12}" fill="var(--mut)">${yl}</text>`;
+ });
+ svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function bind(){
+ $('d').value=S.d*100;$('e').value=S.e;$('g').value=S.g;
+ for(const id of ['stu','sen','kid'])$('g_'+id).checked=S.sel[id];
+ for(const b of $('start').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.v===S.start));
+ for(const b of $('mode').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===S.mode));
+ $('fee').value=S.fee;$('tSen').value=S.take.sen;$('tStu').value=S.take.stu;$('free').value=S.free;
+ render();
+}
+$('d').addEventListener('input',e=>{S.d=+e.target.value/100;render()});
+$('e').addEventListener('input',e=>{S.e=+e.target.value;render()});
+$('g').addEventListener('input',e=>{S.g=+e.target.value;render()});
+for(const id of ['stu','sen','kid'])$('g_'+id).addEventListener('change',e=>{S.sel[id]=e.target.checked;render()});
+$('start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.start=+b.dataset.v;bind()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;bind()});
+$('fee').addEventListener('input',e=>{S.fee=+e.target.value;render()});
+$('tSen').addEventListener('input',e=>{S.take.sen=+e.target.value;render()});
+$('tStu').addEventListener('input',e=>{S.take.stu=+e.target.value;render()});
+$('free').addEventListener('input',e=>{S.free=+e.target.value;render()});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF_S));bind()});
+bind();
+}
+</script>
+</body>
+</html>
